@@ -140,7 +140,7 @@
         <h2 id="about-title" class="section-title lang-es">Sobre Mí</h2>
         <h2 id="about-title" class="section-title lang-en" style="display:none">About Me</h2>
         <div class="about-content">
-          <!-- Cargado dinámicamente desde Supabase -->
+          <!-- Cargado dinámicamente desde Firestore -->
         </div>
       </div>
     </section>
@@ -173,7 +173,7 @@
         <p class="section-subtitle lang-es">Trabajos y proyectos realizados</p>
         <p class="section-subtitle lang-en" style="display:none">Completed works and projects</p>
         <div class="portfolio-grid" role="list">
-          <!-- Cargado dinámicamente desde Supabase -->
+          <!-- Cargado dinámicamente desde Firestore -->
         </div>
         <div class="portfolio-more">
           <a href="https://jhormancastella.github.io/Mis-webs/index.html" target="_blank" class="btn-more" rel="noopener noreferrer">
@@ -300,19 +300,14 @@
     </div>
   </footer>
 
-  <!-- Supabase CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Config -->
   <script src="js/config.js"></script>
   <!-- Main -->
   <script type="module" src="js/main.js"></script>
   <!-- Firebase Auth para modal admin -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-
-    const firebaseApp = initializeApp(firebaseConfig);
-    const auth = getAuth(firebaseApp);
+    import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { auth } from "./js/modules/firebase-client.js";
 
     const fab = document.getElementById('admin-fab');
     const overlay = document.getElementById('admin-modal-overlay');

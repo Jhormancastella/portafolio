@@ -1,4 +1,4 @@
-import { db } from './modules/supabase-client.js';
+import { getProfile, listRecords } from './modules/portfolio-data.js';
 import { loadThemePreference, initTheme, matrixColor } from './modules/theme.js';
 import { applyLang, initLanguage, currentLang } from './modules/language.js';
 import { initMatrix } from './modules/matrix.js';
@@ -20,21 +20,21 @@ async function loadPortfolioData() {
 
   try {
     const [profile, heroImages, skills, projects, aboutTexts] = await Promise.all([
-      db.from('profile').select('*').single(),
-      db.from('hero_images').select('*').eq('active', true).order('sort_order'),
-      db.from('skills').select('*').eq('active', true).order('sort_order'),
-      db.from('projects').select('*').eq('active', true).order('sort_order'),
-      db.from('about_texts').select('*').eq('active', true).order('sort_order')
+      getProfile(),
+      listRecords('hero_images', { activeOnly: true }),
+      listRecords('skills', { activeOnly: true }),
+      listRecords('projects', { activeOnly: true }),
+      listRecords('about_texts', { activeOnly: true })
     ]);
 
-    if (profile.data) renderProfile(profile.data);
-    if (heroImages.data) renderHeroImages(heroImages.data);
-    if (skills.data) renderSkills(skills.data);
-    if (projects.data) renderProjects(projects.data);
-    if (aboutTexts.data) renderAboutTexts(aboutTexts.data);
+    if (profile) renderProfile(profile);
+    renderHeroImages(heroImages);
+    renderSkills(skills);
+    renderProjects(projects);
+    renderAboutTexts(aboutTexts);
 
   } catch (err) {
-    console.error('Error cargando datos:', err);
+    console.error('Error cargando datos de Firestore:', err);
   }
 }
 

@@ -1,18 +1,27 @@
-// ===== FIREBASE AUTH + SUPABASE ADMIN =====
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+// ===== FIREBASE AUTH + FIRESTORE ADMIN =====
+import { signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-
-const firebaseApp = initializeApp(firebaseConfig);
-const auth = getAuth(firebaseApp);
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+import { auth } from "./modules/firebase-client.js";
+import {
+  createRecord,
+  deleteRecord,
+  getProfile,
+  listRecords,
+  saveProfile,
+  updateRecord
+} from "./modules/portfolio-data.js";
 
 // ===== AUTH =====
-onAuthStateChanged(auth, user => {
+onAuthStateChanged(auth, async user => {
   if (user) {
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('admin-panel').style.display = 'block';
-    loadAdminData();
+    try {
+      await loadAdminData();
+    } catch (err) {
+      console.error('Error cargando datos de Firestore:', err);
+      showToast('Error al cargar los datos: ' + err.message, 'error');
+    }
   } else {
     document.getElementById('login-screen').style.display = 'flex';
     document.getElementById('admin-panel').style.display = 'none';
@@ -50,7 +59,7 @@ async function loadAdminData() {
 
 // ===== PERFIL =====
 async function loadProfile() {
-  const { data } = await db.from('profile').select('*').single();
+  const data = await getProfile();
   if (!data) return;
   const form = document.getElementById('profile-form');
   Object.keys(data).forEach(key => {
@@ -76,18 +85,18 @@ document.getElementById('profile-form').addEventListener('submit', async e => {
   data.whatsapp_number = whatsappNumber;
   data.updated_at = new Date().toISOString();
 
-  const { error } = await db.from('profile').update(data).neq('id', '00000000-0000-0000-0000-000000000000');
-  if (error) {
-    console.error('Error Supabase:', error.message);
-    showToast('Error al guardar: ' + error.message, 'error');
-  } else {
+  try {
+    await saveProfile(data);
     showToast('Perfil guardado', 'success');
+  } catch (err) {
+    console.error('Error Firestore:', err);
+    showToast('Error al guardar: ' + err.message, 'error');
   }
 });
 
 // ===== HERO IMAGES =====
 window.loadHeroImages = async function loadHeroImages() {
-  const { data } = await db.from('hero_images').select('*').order('sort_order');
+  const data = await listRecords('hero_images');
   renderAdminList('hero-images-list', data, renderHeroImageRow);
 }
 
@@ -107,13 +116,18 @@ function renderHeroImageRow(item) {
 }
 
 document.getElementById('add-hero-image').addEventListener('click', async () => {
-  await db.from('hero_images').insert({ url: 'https://', alt_text: '', sort_order: 99, active: true });
-  window.loadHeroImages();
+  try {
+    await createRecord('hero_images', { url: 'https://', alt_text: '', sort_order: 99, active: true });
+    await window.loadHeroImages();
+  } catch (err) {
+    console.error('Error Firestore:', err);
+    showToast('Error al crear: ' + err.message, 'error');
+  }
 });
 
 // ===== SKILLS =====
 window.loadSkills = async function loadSkills() {
-  const { data } = await db.from('skills').select('*').order('sort_order');
+  const data = await listRecords('skills');
   renderAdminList('skills-list', data, renderSkillRow);
 }
 
@@ -133,13 +147,18 @@ function renderSkillRow(item) {
 }
 
 document.getElementById('add-skill').addEventListener('click', async () => {
-  await db.from('skills').insert({ name: 'Nueva Habilidad', icon: 'fas fa-code', sort_order: 99, active: true });
-  window.loadSkills();
+  try {
+    await createRecord('skills', { name: 'Nueva Habilidad', icon: 'fas fa-code', sort_order: 99, active: true });
+    await window.loadSkills();
+  } catch (err) {
+    console.error('Error Firestore:', err);
+    showToast('Error al crear: ' + err.message, 'error');
+  }
 });
 
 // ===== PROYECTOS =====
 window.loadProjects = async function loadProjects() {
-  const { data } = await db.from('projects').select('*').order('sort_order');
+  const data = await listRecords('projects');
   renderAdminList('projects-list', data, renderProjectRow);
 }
 
@@ -230,17 +249,22 @@ function renderProjectRow(item) {
 }
 
 document.getElementById('add-project').addEventListener('click', async () => {
-  await db.from('projects').insert({
-    title_es: 'Nuevo Proyecto', title_en: 'New Project',
-    description_es: '', description_en: '',
-    sort_order: 99, active: true
-  });
-  window.loadProjects();
+  try {
+    await createRecord('projects', {
+      title_es: 'Nuevo Proyecto', title_en: 'New Project',
+      description_es: '', description_en: '',
+      sort_order: 99, active: true
+    });
+    await window.loadProjects();
+  } catch (err) {
+    console.error('Error Firestore:', err);
+    showToast('Error al crear: ' + err.message, 'error');
+  }
 });
 
 // ===== ABOUT TEXTS =====
 window.loadAboutTexts = async function loadAboutTexts() {
-  const { data } = await db.from('about_texts').select('*').order('sort_order');
+  const data = await listRecords('about_texts');
   renderAdminList('about-list', data, renderAboutRow);
 }
 
@@ -281,8 +305,13 @@ function renderAboutRow(item) {
 }
 
 document.getElementById('add-about').addEventListener('click', async () => {
-  await db.from('about_texts').insert({ content_es: '', content_en: '', sort_order: 99, active: true });
-  window.loadAboutTexts();
+  try {
+    await createRecord('about_texts', { content_es: '', content_en: '', sort_order: 99, active: true });
+    await window.loadAboutTexts();
+  } catch (err) {
+    console.error('Error Firestore:', err);
+    showToast('Error al crear: ' + err.message, 'error');
+  }
 });
 
 // ===== HELPERS CRUD =====
@@ -341,24 +370,25 @@ window.saveRow = async function(table, id, btn) {
     }
   }
 
-  const { error } = await db.from(table).update(data).eq('id', id);
-  if (error) {
-    console.error('Error Supabase:', error.message);
-    showToast('Error al guardar: ' + error.message, 'error');
-  } else {
+  try {
+    await updateRecord(table, id, data);
     showToast('Guardado', 'success');
+  } catch (err) {
+    console.error('Error Firestore:', err);
+    showToast('Error al guardar: ' + err.message, 'error');
   }
 };
 
 window.deleteRow = async function(table, id, reloadFn) {
   if (!confirm('¿Eliminar este elemento?')) return;
-  const { error } = await db.from(table).delete().eq('id', id);
-  if (!error) {
+  try {
+    await deleteRecord(table, id);
     const fn = typeof reloadFn === 'string' ? window[reloadFn] : reloadFn;
-    if (fn) fn();
-  } else {
-    console.error('Error Supabase al eliminar:', error.message);
-    showToast('Error al eliminar: ' + error.message, 'error');
+    if (fn) await fn();
+    showToast('Elemento eliminado', 'success');
+  } catch (err) {
+    console.error('Error Firestore al eliminar:', err);
+    showToast('Error al eliminar: ' + err.message, 'error');
   }
 };
 
