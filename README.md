@@ -2,9 +2,9 @@
 
 # Jhorman Castellanos
 
-### Desarrollador web · Fotógrafo · Técnico en sistemas
+### Desarrollador web junior · Fotógrafo · Técnico en sistemas
 
-Portafolio personal para conocer mi trabajo, proyectos y experiencia.
+Portafolio personal adaptable y accesible desde el navegador.
 
 [![Ver portafolio](https://img.shields.io/badge/🚀_Ver_portafolio-FFD700?style=for-the-badge)](https://jhormancastella.github.io/portafolio/)
 
@@ -17,18 +17,23 @@ Portafolio personal para conocer mi trabajo, proyectos y experiencia.
 
 ## Sobre el proyecto
 
-Sitio adaptable con contenido dinámico y un panel de administración para actualizar el portafolio.
+Sitio estático de portafolio construido con HTML, CSS y JavaScript modular. Presenta mi perfil profesional, habilidades, proyectos y medios de contacto.
 
-Los datos se almacenan en Cloud Firestore y se administran desde `admin.html`. Las reglas de Firestore están en `firestore.rules`; si cambia el UID administrador, actualízalo también en la consola de Firebase.
+### Funcionalidades
 
-## Ejecutar localmente
+- Diseño adaptable para escritorio y dispositivos móviles.
+- Cambio de tema claro y oscuro.
+- Contenido disponible en español e inglés.
+- Carrusel de imágenes, habilidades y animaciones de desplazamiento.
+- Información y proyectos organizados en secciones.
+- Integración con Cloud Firestore para mostrar contenido dinámico.
 
-```bash
-git clone https://github.com/Jhormancastella/portafolio.git
-cd portafolio
-```
+## Tecnologías
 
-Copia `js/config.example.js` como `js/config.js`, completa la configuración de Firebase (Authentication y Cloud Firestore) y sirve la carpeta con tu servidor local favorito.
+- HTML5 y CSS3.
+- JavaScript con módulos ES.
+- Firebase Authentication y Cloud Firestore.
+- Font Awesome y Google Fonts.
 
 ## Contacto
 
